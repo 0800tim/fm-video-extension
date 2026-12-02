@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Build the zip to upload to the Chrome Web Store and Edge Add-ons:
+# only the files the extension runs, nothing from the repo around them.
+set -euo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+version=$(jq -r .version "$here/manifest.json")
+out="$here/dist/fm-video-extension-$version.zip"
+mkdir -p "$here/dist"
+rm -f "$out"
+cd "$here"
+zip -qr -X "$out" manifest.json icons src LICENSE
+echo "$out"
+unzip -l "$out" | tail -n +4 | head -n -2 | awk '{print "  " $4}'

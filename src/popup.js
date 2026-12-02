@@ -40,7 +40,13 @@ function render() {
   $("station").textContent = n.song ? n.station + (n.live ? " (live)" : "") : ""
   const art = n.video ? `https://i.ytimg.com/vi/${n.video}/mqdefault.jpg` : ""
   if ($("art").dataset.src !== art) { $("art").dataset.src = art; $("art").src = art || "../icons/icon-128.png" }
-  $("toggle").textContent = n.state === "playing" ? "⏸" : "▶"
+  const icon = n.state === "playing" ? "pause" : "play"
+  if ($("toggle").dataset.icon !== icon) {
+    $("toggle").dataset.icon = icon
+    $("toggle").innerHTML = icon === "pause"
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>'
+  }
   const f = $("float")
   f.textContent = n.floating ? "Back to the tab" : "Float on top"
   f.dataset.cmd = n.floating ? "unfloat" : "float"
