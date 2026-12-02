@@ -4,6 +4,8 @@
 
 The same experience as the [FM.video Omarchy plugin](https://github.com/0800tim/fm-video-omarchy), for Chrome and Edge on macOS and Windows.
 
+![The toolbar panel lighting up a lyric line beside the music video](store/screenshot-1.png)
+
 ## What you get
 
 - **The toolbar button is your bar.** Click it for the song on now, the karaoke line lighting up as it is sung, play, pause, previous and next, and every station.
@@ -21,6 +23,10 @@ The same experience as the [FM.video Omarchy plugin](https://github.com/0800tim/
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and pick this folder.
 4. Pin FM.video to the toolbar from the puzzle piece menu.
+
+## Store listing
+
+The listing text, privacy answers and images for the Chrome Web Store and Edge Add-ons are in [`store/`](store/listing.md). `tools/package` builds the zip to upload into `dist/`. Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 ## How it works
 

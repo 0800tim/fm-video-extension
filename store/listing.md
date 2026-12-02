@@ -66,6 +66,8 @@ In `store/`:
 | `screenshot-*.png` | 1280x800 | Screenshots, in number order |
 | `promo-small.png` | 440x280 | Small promo tile |
 
+Screenshot 1 shows a frame of a commercial music video (Tate McRae, Housewife). Reviewers sometimes object to third party video in screenshots; if one does, drop it and lead with screenshot 2.
+
 ## Support and homepage
 
 - Homepage: https://fm.video
