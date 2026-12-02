@@ -85,7 +85,8 @@
     lyrics: ["l", "KeyL"],
     mute: ["m", "KeyM"],
     live: ["v", "KeyV"],
-    favourite: ["h", "KeyH"]
+    favourite: ["h", "KeyH"],
+    visualiser: ["z", "KeyZ"]
   }
 
   function press(name, win) {
@@ -238,6 +239,14 @@
       case "key": press(c.name); break
       case "station": go({ station: c.value, v: null, live: null, channel: null, playlist: null, favourites: null }); break
       case "video": go({ v: c.value, live: null }); break
+      case "live": {
+        // Listen to a station's own broadcast, with or without the MilkDrop
+        // visualiser, or go back to its music videos.
+        const changes = { live: c.on ? "1" : null, v: null, viz: c.on && c.viz === false ? "0" : null }
+        if (c.station) Object.assign(changes, { station: c.station, channel: null, playlist: null, favourites: null })
+        go(changes)
+        break
+      }
       case "lyricsOn": go({ lyrics: c.value ? "1" : null }); break
       case "style": go({ style: c.value && c.value !== "plain" ? c.value : null }); break
       case "float":

@@ -20,7 +20,7 @@ const panels = new Set()
 // ---- Settings and saved state
 
 async function settings() {
-  const s = await chrome.storage.local.get({ station: "", favourites: [], lyricsOnVideo: true })
+  const s = await chrome.storage.local.get({ station: "", favourites: [], lyricsOnVideo: true, visualiser: true })
   return s
 }
 
@@ -118,12 +118,17 @@ function takeState(s) {
   const info = Model.parseTitle(s.title) || { song: "", artist: "", station: "", live: false }
   const video = Model.titleVideo(s.title)
   let stationKey = ""
-  try { stationKey = new URL(s.href).searchParams.get("station") || "" } catch (e) {}
+  let viz = true
+  try {
+    const q = new URL(s.href).searchParams
+    stationKey = q.get("station") || ""
+    viz = q.get("viz") !== "0"
+  } catch (e) {}
   latest = {
     song: info.song, artist: info.artist, station: info.station, live: info.live,
     video, offset: Model.titleLyricOffset(s.title),
     state: s.state, position: s.position, floating: s.floating, canFloat: s.canFloat,
-    stationKey, at: Date.now()
+    stationKey, viz, at: Date.now()
   }
   const duration = s.position ? s.position.duration : 0
   if (video && video !== lyrics.video) {
@@ -167,17 +172,21 @@ async function focusPlayer() {
 
 // ---- Starting and stopping the player
 
-async function start(station) {
+async function start(station, live) {
   const s = await settings()
   const key = station || s.station || ""
   if (host) {
-    if (station) tell({ cmd: "station", value: station })
+    if (live) tell({ cmd: "live", on: true, station: station || "", viz: s.visualiser })
+    else if (station) tell({ cmd: "station", value: station })
     else if (latest && latest.state !== "playing") tell({ cmd: "key", name: "toggle" })
     return
   }
   const q = new URLSearchParams()
   if (key) q.set("station", key)
-  if (s.lyricsOnVideo) q.set("lyrics", "1")
+  if (live) {
+    q.set("live", "1")
+    if (!s.visualiser) q.set("viz", "0")
+  } else if (s.lyricsOnVideo) q.set("lyrics", "1")
   q.set("shell", "extension")
   // Opened in front the first time, so a click can start the sound if the
   // browser held it back. After that it can sit in the background.
@@ -203,9 +212,23 @@ async function stop() {
 
 async function command(c) {
   switch (c.cmd) {
-    case "play": return start(c.station || "")
+    case "play": return start(c.station || "", false)
+    case "stationLive":
+      await chrome.storage.local.set({ station: c.value })
+      return start(c.value, true)
+    case "live": {
+      // Switch between the station's broadcast and its music videos.
+      if (!host) return start("", true)
+      const s = await settings()
+      return tell({ cmd: "live", on: !(latest && latest.live), viz: s.visualiser })
+    }
+    case "visualiser": {
+      const s = await settings()
+      await chrome.storage.local.set({ visualiser: !s.visualiser })
+      return tell({ cmd: "key", name: "visualiser" })
+    }
     case "stop": return stop()
-    case "toggle": case "next": case "previous": case "mute": case "favourite": case "live":
+    case "toggle": case "next": case "previous": case "mute": case "favourite":
       if (!host) return start("")
       return tell({ cmd: "key", name: c.cmd })
     case "lyrics": {

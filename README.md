@@ -9,6 +9,7 @@ The same experience as the [FM.video Omarchy plugin](https://github.com/0800tim/
 - **The toolbar button is your bar.** Click it for the song on now, the karaoke line lighting up as it is sung, play, pause, previous and next, and every station.
 - **Float on top.** The video plays in a small window that stays above your other windows, even other apps. Drag it anywhere and resize it from a corner. It remembers its size.
 - **Or keep it in the background.** Close the floating window and the music carries on in a pinned tab. Stop ends it.
+- **Listen live.** Hear a station's own broadcast, with the MilkDrop visualiser or with nothing on screen. Every station with a broadcast has a Live button in the list, and Listen live switches the station that is playing. Float it and the visualiser floats too.
 - **Over 370 stations.** Your country first, then your neighbours. Search by name, style, city or country, and heart your favourites.
 - **Lyrics on the video**, the same as fm.video/mini.
 - **Keyboard shortcuts:** Alt+Shift+Space play or pause, Alt+Shift+N next, Alt+Shift+F go to the player. Change them at chrome://extensions/shortcuts.
@@ -26,7 +27,7 @@ The video is fm.video/mini, the same page the Omarchy plugin opens. The extensio
 
 - The page's title carries the song, artist, station, video id and lyric timing, the same markers the Omarchy plugin reads.
 - The page reports the playing position through the Media Session API. The extension keeps a copy of each report for the karaoke line.
-- Commands are the page's own keys (Space, N, P, L, M), pressed in the page.
+- Commands are the page's own keys (Space, N, P, L, M, Z for the visualiser), pressed in the page. Live mode is the page's own `live=1` (and `viz=0` for no visualiser).
 
 **Floating** uses [Document Picture-in-Picture](https://developer.chrome.com/docs/web-platform/document-picture-in-picture), which Chrome and Edge 116 and later have on computers. The floating window belongs to the fm.video tab, so it may hold fm.video/mini in a frame even though fm.video refuses to be framed by anyone else. A browser only opens it straight after a click on the page, so Float from the toolbar brings the tab forward and asks for one click.
 
@@ -49,10 +50,11 @@ Lyrics for the toolbar come from the FM.video API with the public plugin key and
 
 ## Still rough
 
+- A browser that has never played fm.video holds the sound back until a click: the page shows "Click for sound". After that it starts by itself.
 - Going back from the floating window to the tab starts the song again from the top.
 - The floating window reloads the video when it opens, so the song restarts there too.
 - "Lyrics on video" switches the page's lyrics on and off; the button does not show which it is.
-- No lyric style picker or Live (station broadcast) button in the toolbar panel yet.
+- No lyric style picker in the toolbar panel yet.
 
 ## Licence
 

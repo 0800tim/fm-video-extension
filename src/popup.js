@@ -14,7 +14,7 @@ function send(command) {
 
 port.onMessage.addListener((msg) => {
   if (msg.type === "view") { view = msg.view; render() }
-  if (msg.type === "stations") { stationData = msg; renderStations() }
+  if (msg.type === "stations") { stationData = msg; renderStations(); render() }
 })
 port.postMessage({ type: "stations" })
 
@@ -46,6 +46,12 @@ function render() {
   f.dataset.cmd = n.floating ? "unfloat" : "float"
   f.hidden = !n.canFloat
   $("floatNote").hidden = n.canFloat !== false
+  const station = stationData && Model.findStation(stationData.list, n.stationKey)
+  $("live").hidden = !n.live && !(station && station.streamUrl)
+  $("live").textContent = n.live ? "Music videos" : "Listen live"
+  $("viz").hidden = !n.live
+  $("viz").textContent = n.viz ? "Visualiser off" : "Visualiser on"
+  $("lyricsBtn").hidden = !!n.live
   highlightCurrent()
 }
 
@@ -65,6 +71,12 @@ function tick() {
   const lines = (view && view.lyrics) || []
   const lit = $("lyric").querySelector(".lit")
   const unlit = $("lyric").querySelector(".unlit")
+  if (n && n.live) {
+    lit.textContent = ""
+    unlit.textContent = "Live on " + (n.station || "the radio")
+    $("nextLine").textContent = n.viz ? "With the MilkDrop visualiser" : ""
+    return
+  }
   if (!n || !p || lines.length === 0) {
     lit.textContent = ""
     unlit.textContent = n && n.song ? "No timed lyrics for this song" : ""
@@ -136,7 +148,22 @@ function renderStations() {
       stationData.favourites = Model.toggleFavourite(stationData.favourites, r.key)
       renderStations()
     })
-    row.append(play, fav)
+    row.append(play)
+    const station = r.key && Model.findStation(stationData.list, r.key)
+    if (station && station.streamUrl) {
+      const live = document.createElement("button")
+      live.className = "liveBtn"
+      live.textContent = "Live"
+      live.title = "Listen to " + r.label + " live, with the visualiser"
+      live.setAttribute("aria-label", live.title)
+      live.addEventListener("click", () => {
+        stationData.current = r.key
+        send({ cmd: "stationLive", value: r.key })
+        highlightCurrent()
+      })
+      row.append(live)
+    }
+    row.append(fav)
     box.append(row)
   }
   highlightCurrent()
