@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "FM.video",
+  "short_name": "FM.video",
+  "version": "0.1.0",
+  "description": "Radio stations as nonstop music videos, in a small window that floats on top, with karaoke lyrics.",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "action": {
+    "default_title": "FM.video",
+    "default_popup": "src/popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
+  "background": { "service_worker": "src/background.js", "type": "module" },
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["https://fm.video/*", "https://api.fm.video/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://fm.video/mini*"],
+      "js": ["src/page.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://fm.video/mini*"],
+      "js": ["src/bridge.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "commands": {
+    "toggle": { "suggested_key": { "default": "Alt+Shift+Space" }, "description": "Play or pause" },
+    "next": { "suggested_key": { "default": "Alt+Shift+N" }, "description": "Next song" },
+    "show": { "suggested_key": { "default": "Alt+Shift+F" }, "description": "Go to the player" }
+  },
+  "minimum_chrome_version": "116"
+}

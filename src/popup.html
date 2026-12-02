@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <title>FM.video</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <section id="now" hidden>
+    <div class="track">
+      <img id="art" alt="">
+      <div class="text">
+        <div id="song"></div>
+        <div id="artist"></div>
+        <div id="station"></div>
+      </div>
+    </div>
+    <div id="lyric" aria-live="off"><span class="lit"></span><span class="unlit"></span></div>
+    <div id="nextLine"></div>
+    <div id="progress"><div id="bar"></div></div>
+    <div class="controls">
+      <button data-cmd="previous" title="Previous song" aria-label="Previous song">⏮</button>
+      <button data-cmd="toggle" id="toggle" title="Play or pause" aria-label="Play or pause">⏯</button>
+      <button data-cmd="next" title="Next song" aria-label="Next song">⏭</button>
+    </div>
+    <div class="actions">
+      <button id="float" data-cmd="float">Float on top</button>
+      <button data-cmd="show">Go to player</button>
+      <button data-cmd="lyrics">Lyrics on video</button>
+      <button data-cmd="stop" class="quiet">Stop</button>
+    </div>
+    <p id="floatNote" hidden>Floating needs Chrome or Edge on a computer.</p>
+  </section>
+
+  <section id="idle">
+    <button id="start" class="big">▶ Play</button>
+    <p class="hint">Radio stations as nonstop music videos. Pick one below, or press Play for the last one.</p>
+  </section>
+
+  <section id="pick">
+    <input id="search" type="search" placeholder="Search stations, styles, cities" autocomplete="off">
+    <div id="stations" role="list"><p class="hint">Loading stations…</p></div>
+  </section>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+:root {
+  --bg: #ffffff;
+  --fg: #16121c;
+  --muted: #6b6475;
+  --line: #e6e1ec;
+  --hover: #f4f0f8;
+  --accent: #e0308f;
+  --accent-2: #9b4dff;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15111b;
+    --fg: #f3eef8;
+    --muted: #a59db0;
+    --line: #2c2535;
+    --hover: #221b2b;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  width: 360px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+section { padding: 12px 14px; }
+section + section { border-top: 1px solid var(--line); }
+[hidden] { display: none !important; }
+
+.track { display: flex; gap: 10px; align-items: center; }
+#art { width: 96px; height: 54px; object-fit: cover; border-radius: 6px; background: #000; flex: none; }
+.text { min-width: 0; }
+#song { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#artist, #station { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#station { font-size: 12px; }
+
+#lyric {
+  margin-top: 10px;
+  min-height: 2.6em;
+  font-size: 16px;
+  font-weight: 650;
+}
+#lyric .lit {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+#lyric .unlit { color: var(--muted); }
+#nextLine { color: var(--muted); font-size: 12px; min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#progress { height: 3px; background: var(--line); border-radius: 2px; margin: 8px 0 4px; overflow: hidden; }
+#bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--hover);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.controls { display: flex; justify-content: center; gap: 10px; margin: 8px 0; }
+.controls button { font-size: 18px; width: 48px; height: 40px; padding: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions button { flex: 1 1 auto; }
+.quiet { background: transparent; }
+.big { width: 100%; font-size: 16px; font-weight: 650; padding: 10px; color: #fff; border: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.hint { color: var(--muted); margin: 8px 0 0; font-size: 12px; }
+#floatNote { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+
+#search {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--hover);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+#stations { max-height: 300px; overflow-y: auto; margin-top: 8px; }
+.heading { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 10px 4px 4px; }
+.row { display: flex; align-items: center; gap: 6px; border-radius: 6px; }
+.row:hover { background: var(--hover); }
+.row.current .name { color: var(--accent); }
+.row .play { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 6px 4px; }
+.row .name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .detail { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .fav { background: none; border: 0; color: var(--muted); font-size: 16px; padding: 4px 8px; }
+.row .fav.on { color: var(--accent); }
