@@ -11,6 +11,7 @@ The same experience as the [FM.video Omarchy plugin](https://github.com/0800tim/
 - **Or keep it in the background.** Close the floating window and the music carries on in a pinned tab. Stop ends it.
 - **Listen live.** Hear a station's own broadcast, with the MilkDrop visualiser or with nothing on screen. Every station with a broadcast has a Live button in the list, and Listen live switches the station that is playing. Float it and the visualiser floats too.
 - **Over 370 stations.** Your country first, then your neighbours. Search by name, style, city or country, and heart your favourites.
+- **Full screen at your screen's resolution.** The player's full screen button, F or a double click puts the tab in true full screen, so the MilkDrop visualiser draws at the display's own size. From the floating window it goes back to the tab and asks for one click, because a floating window cannot go full screen.
 - **Lyrics on the video**, the same as fm.video/mini.
 - **Keyboard shortcuts:** Alt+Shift+Space play or pause, Alt+Shift+N next, Alt+Shift+F go to the player. Change them at chrome://extensions/shortcuts.
 

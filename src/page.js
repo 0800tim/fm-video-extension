@@ -24,6 +24,12 @@
   // closes, so this is kept up to date while it is open.
   let floated = { href: "", title: "" }
   let stopping = false
+  let fullscreenAfterFloat = false
+  // The page counts clicks on its full screen button in its title (" [fs:3]")
+  // and leaves full screen to whoever opened it. This is the count last seen.
+  let fsSeen = -1
+  // Back from the floating window to go full screen: ask for the click.
+  const wantFullscreen = new URLSearchParams(location.search).get("fmvfs") === "1"
   let lastSent = ""
   let lastSentAt = 0
 
@@ -67,9 +73,42 @@
     return out
   }
 
+  function fullscreenCount(title) {
+    const m = /\s\[fs:(\d+)\]/.exec(String(title || ""))
+    return m ? parseInt(m[1], 10) : 0
+  }
+
+  // The full screen button (or a double click) on the player.
+  function onFullscreenClick() {
+    if (pip) {
+      // A floating window cannot go full screen. Back to the tab, then full
+      // screen there after a click.
+      fullscreenAfterFloat = true
+      send({ type: "needClick" })
+      pip.win.close()
+      return
+    }
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {})
+      return
+    }
+    // Straight after the click on the page, so the browser allows it. The
+    // MilkDrop canvas follows the window, so it draws at the screen's size.
+    document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {
+      askForClick("Click to go full screen", goFullscreen)
+    })
+  }
+
+  function goFullscreen() {
+    document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {})
+  }
+
   // Send when something changes, and every two seconds for the position.
   setInterval(() => {
     const s = snapshot()
+    const count = fullscreenCount(s.title)
+    if (fsSeen >= 0 && count > fsSeen) onFullscreenClick()
+    fsSeen = count
     const key = [s.title, s.state, s.floating, s.href].join("|")
     if (key !== lastSent || Date.now() - lastSentAt > 2000) {
       lastSent = key
@@ -158,6 +197,7 @@
     frame.addEventListener("load", () => listenForPosition(frame.contentWindow))
     doc.body.append(frame)
     pip = { win, frame }
+    fsSeen = -1
 
     // The tab stops while the floating window plays.
     if (navigator.mediaSession.playbackState === "playing") press("toggle", window)
@@ -183,7 +223,9 @@
       if (stopping) return
       // Carry on in the tab with the video that was playing.
       const v = currentVideo(title)
-      location.replace(miniUrl(href || location.href, v ? { v } : {}))
+      const changes = v ? { v } : {}
+      if (fullscreenAfterFloat) changes.fmvfs = "1"
+      location.replace(miniUrl(href || location.href, changes))
     })
     hideClickPrompt()
     send({ type: "state", state: snapshot() })
@@ -197,11 +239,12 @@
   // A browser only opens a floating window straight after a click on the
   // page. When the extension asks without one, show a prompt to click.
   let prompt = null
-  function askForClick() {
+  function askForClick(text, action) {
     if (prompt || !document.body) return
+    const then = action || float
     prompt = document.createElement("div")
     prompt.setAttribute("role", "button")
-    prompt.textContent = "Click to float the video on top of your other windows"
+    prompt.textContent = text || "Click to float the video on top of your other windows"
     prompt.style.cssText = [
       "position:fixed", "inset:0", "z-index:2147483647", "display:flex", "align-items:center",
       "justify-content:center", "padding:24px", "text-align:center", "cursor:pointer",
@@ -211,7 +254,7 @@
       e.stopPropagation()
       e.preventDefault()
       hideClickPrompt()
-      float()
+      then()
     }, true)
     document.body.append(prompt)
     send({ type: "needClick" })
@@ -229,6 +272,18 @@
   }
   offerAutoFloat()
   window.addEventListener("load", offerAutoFloat)
+
+  if (wantFullscreen) {
+    // Take the marker out of the address, then wait for the click.
+    try {
+      const u = new URL(location.href)
+      u.searchParams.delete("fmvfs")
+      history.replaceState(history.state, "", u.href)
+    } catch (e) {}
+    const ask = () => askForClick("Click to go full screen", goFullscreen)
+    if (document.body) ask()
+    else document.addEventListener("DOMContentLoaded", ask)
+  }
 
   // ---- Commands from the extension
 
